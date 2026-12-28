@@ -1,7 +1,7 @@
 const CACHE_NAME = "foglio-ore-cache-v1";
 const ASSETS = [
   "./",
-  "./main.html",
+  "./index.html",
   "./manifest.json",
   "./gemini-svg.svg"
 ];
