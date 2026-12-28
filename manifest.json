@@ -2,14 +2,14 @@
   "name": "Foglio Ore di Lavoro",
   "short_name": "Foglio Ore",
   "description": "Calcola e registra le tue ore di lavoro mensili offline.",
-  "start_url": "./index.html",
+  "start_url": "./main.html",
   "display": "standalone",
   "background_color": "#f4f6f9",
   "theme_color": "#1a73e8",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "icon.svg",
+      "src": "gemini-svg.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
