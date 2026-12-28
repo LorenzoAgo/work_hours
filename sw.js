@@ -1,9 +1,9 @@
 const CACHE_NAME = "foglio-ore-cache-v1";
 const ASSETS = [
   "./",
-  "./index.html",
+  "./main.html",
   "./manifest.json",
-  "./icon.svg"
+  "./gemini-svg.svg"
 ];
 
 self.addEventListener("install", (event) => {
