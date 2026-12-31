@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foglio Ore di Lavoro</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1a73e8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Foglio Ore" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1a73e8;
+      --primary-dark: #1557b0;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger-bg: #fee2e2;
+      --neutral-bg: #f3f4f6;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 600px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 { font-size: 1.4rem; margin: 0; }
+    input[type="month"] {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      background: var(--card);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--card);
+      padding: 12px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    .stat-value { font-size: 1.15rem; font-weight: 700; color: var(--primary); }
+
+    .card {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      margin-bottom: 16px;
+    }
+    .card h2 { font-size: 1rem; margin: 0 0 12px; }
+
+    /* Menu a tendina impostazioni */
+    details.settings-card {
+      padding: 0;
+      overflow: hidden;
+    }
+    details.settings-card summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    details.settings-card summary::-webkit-details-marker { display: none; }
+    details.settings-card summary::after {
+      content: "▾";
+      font-size: 1rem;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+    details.settings-card[open] summary::after {
+      transform: rotate(180deg);
+    }
+    .settings-body {
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 12px;
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .setting-row label {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text);
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .setting-row input[type="number"] {
+      width: 90px;
+      padding: 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .setting-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    input[type="date"], input[type="time"], input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: var(--text);
+      margin-top: 8px;
+    }
+
+    .week-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .week-item:last-child { border-bottom: none; }
+    .week-range { font-weight: 600; font-size: 0.92rem; }
+    .week-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.pos { background: var(--success-bg); color: var(--success); }
+    .badge.neg { background: var(--danger-bg); color: var(--danger); }
+    .badge.zero { background: var(--neutral-bg); color: var(--muted); }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .list-item:last-child { border-bottom: none; }
+    .item-date { font-weight: 600; font-size: 0.95rem; }
+    .item-details { font-size: 0.82rem; color: var(--muted); }
+    .item-hours { font-weight: 700; color: var(--primary); white-space: nowrap; }
+    .btn-del {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    .empty { text-align: center; color: var(--muted); font-size: 0.9rem; padding: 12px 0; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Foglio Ore</h1>
+      <input type="month" id="monthPicker" />
+    </header>
+
+    <div class="summary">
+      <div class="stat-card">
+        <div class="stat-label">Totale Mese</div>
+        <div class="stat-value" id="totalHours">0:00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Giorni Lavorati</div>
+        <div class="stat-value" id="totalDays">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Saldo Settimane</div>
+        <div class="stat-value" id="totalBalance">0:00</div>
+      </div>
+    </div>
+
+    <details class="card settings-card">
+      <summary>⚙️ Impostazioni</summary>
+      <div class="settings-body">
+        <div class="setting-row">
+          <label for="weeklyTarget">Ore settimanali contrattuali</label>
+          <input type="number" id="weeklyTarget" min="0" step="0.5" value="21" />
+        </div>
+        <div class="setting-row">
+          <label for="includeBreak">Usa campo Pausa (modulo e CSV)</label>
+          <input type="checkbox" id="includeBreak" checked />
+        </div>
+      </div>
+    </details>
+
+    <div class="card">
+      <h2>Aggiungi turno</h2>
+      <form id="shiftForm">
+        <div class="form-grid">
+          <div class="full">
+            <label for="date">Data</label>
+            <input type="date" id="date" required />
+          </div>
+          <div>
+            <label for="start">Ora Inizio</label>
+            <input type="time" id="start" required value="09:00" />
+          </div>
+          <div>
+            <label for="end">Ora Fine</label>
+            <input type="time" id="end" required value="14:00" />
+          </div>
+          <div id="breakWrapper">
+            <label for="breakMin">Pausa (minuti)</label>
+            <input type="number" id="breakMin" min="0" value="0" />
+          </div>
+          <div id="noteWrapper">
+            <label for="note">Note (opzionale)</label>
+            <input type="text" id="note" placeholder="es. Smart working" />
+          </div>
+        </div>
+        <button type="submit" class="btn">Salva Turno</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Riepilogo settimanale (Lun – Dom)</h2>
+      <div id="weeklyList"></div>
+    </div>
+
+    <div class="card">
+      <h2>Turni del mese</h2>
+      <div id="shiftsList"></div>
+      <button type="button" class="btn btn-secondary" id="exportBtn">Esporta mese in CSV</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "foglio_ore_shifts_v1";
+    const TARGET_KEY = "foglio_ore_weekly_target_v1";
+    const BREAK_PREF_KEY = "foglio_ore_include_break_v1";
+
+    const monthPicker = document.getElementById("monthPicker");
+    const dateInput = document.getElementById("date");
+    const shiftForm = document.getElementById("shiftForm");
+    const shiftsList = document.getElementById("shiftsList");
+    const weeklyList = document.getElementById("weeklyList");
+    const weeklyTargetInput = document.getElementById("weeklyTarget");
+    const includeBreakCheckbox = document.getElementById("includeBreak");
+    const breakWrapper = document.getElementById("breakWrapper");
+    const noteWrapper = document.getElementById("noteWrapper");
+    const breakInput = document.getElementById("breakMin");
+
+    const now = new Date();
+    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    monthPicker.value = currentMonth;
+    dateInput.value = `${currentMonth}-${String(now.getDate()).padStart(2, "0")}`;
+
+    const savedTarget = localStorage.getItem(TARGET_KEY);
+    if (savedTarget !== null) {
+      weeklyTargetInput.value = savedTarget;
+    }
+
+    const savedBreakPref = localStorage.getItem(BREAK_PREF_KEY);
+    if (savedBreakPref !== null) {
+      includeBreakCheckbox.checked = savedBreakPref === "true";
+    }
+
+    function applyBreakVisibility() {
+      const show = includeBreakCheckbox.checked;
+      breakWrapper.classList.toggle("hidden", !show);
+      noteWrapper.classList.toggle("full", !show);
+      if (!show) breakInput.value = 0;
+    }
+
+    function loadShifts() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    }
+
+    function saveShifts(shifts) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(shifts));
+    }
+
+    function timeToMinutes(t) {
+      const [h, m] = t.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function formatMinutes(totalMin, showPlus = false) {
+      const rounded = Math.round(totalMin);
+      let sign = "";
+      if (rounded < 0) sign = "-";
+      else if (rounded > 0 && showPlus) sign = "+";
+      const abs = Math.abs(rounded);
+      const h = Math.floor(abs / 60);
+      const m = abs % 60;
+      return `${sign}${h}:${String(m).padStart(2, "0")}`;
+    }
+
+    function calcDuration(start, end, breakMin) {
+      let s = timeToMinutes(start);
+      let e = timeToMinutes(end);
+      if (e < s) e += 24 * 60;
+      return Math.max(0, e - s - (Number(breakMin) || 0));
+    }
+
+    function parseLocalDate(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function toDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getMonday(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function formatShortIT(dateObj) {
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      return `${d}/${m}`;
+    }
+
+    function formatDateIT(dateStr) {
+      const dateObj = parseLocalDate(dateStr);
+      const [y, m, d] = dateStr.split("-");
+      const weekday = dateObj.toLocaleDateString("it-IT", { weekday: "short" });
+      return `${weekday.charAt(0).toUpperCase() + weekday.slice(1)} ${d}/${m}/${y}`;
+    }
+
+    function computeMonthStats(selectedMonth) {
+      const [selY, selM] = selectedMonth.split("-").map(Number);
+      const targetHours = parseFloat(weeklyTargetInput.value) || 0;
+      const targetMin = Math.round(targetHours * 60);
+      const allShifts = loadShifts();
+      const monthShifts = allShifts
+        .filter(s => s.date.startsWith(selectedMonth))
+        .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+
+      let totalMin = 0;
+      const uniqueDays = new Set();
+      monthShifts.forEach(s => {
+        totalMin += calcDuration(s.start, s.end, s.breakMin);
+        uniqueDays.add(s.date);
+      });
+
+      const firstOfMonth = new Date(selY, selM - 1, 1);
+      const lastOfMonth = new Date(selY, selM, 0);
+      let cursor = getMonday(firstOfMonth);
+      let totalBalanceMin = 0;
+      const weeks = [];
+
+      while (cursor <= lastOfMonth) {
+        const weekStart = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+        const weekEnd = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 6);
+        const startKey = toDateKey(weekStart);
+        const endKey = toDateKey(weekEnd);
+
+        const weekShifts = allShifts.filter(s => s.date >= startKey && s.date <= endKey);
+        const weekMin = weekShifts.reduce((acc, s) => acc + calcDuration(s.start, s.end, s.breakMin), 0);
+        const crossMonth = weekStart.getMonth() !== (selM - 1) || weekEnd.getMonth() !== (selM - 1);
+
+        let diff = 0;
+        let hasBalance = false;
+        if (weekShifts.length > 0 && targetMin > 0) {
+          diff = weekMin - targetMin;
+          totalBalanceMin += diff;
+          hasBalance = true;
+        }
+
+        weeks.push({ weekStart, weekEnd, weekMin, targetMin, crossMonth, hasShifts: weekShifts.length > 0, hasBalance, diff });
+        cursor.setDate(cursor.getDate() + 7);
+      }
+
+      return { monthShifts, totalMin, daysCount: uniqueDays.size, weeks, totalBalanceMin };
+    }
+
+    function render() {
+      const selectedMonth = monthPicker.value;
+      const { monthShifts, totalMin, daysCount, weeks, totalBalanceMin } = computeMonthStats(selectedMonth);
+
+      if (monthShifts.length === 0) {
+        shiftsList.innerHTML = `<div class="empty">Nessun turno registrato per questo mese.</div>`;
+      } else {
+        shiftsList.innerHTML = monthShifts.map(s => {
+          const mins = calcDuration(s.start, s.end, s.breakMin);
+          const breakTxt = Number(s.breakMin) > 0 ? ` · Pausa ${s.breakMin}m` : "";
+          const noteTxt = s.note ? ` · ${s.note}` : "";
+          return `
+            <div class="list-item">
+              <div>
+                <div class="item-date">${formatDateIT(s.date)}</div>
+                <div class="item-details">${s.start} → ${s.end}${breakTxt}${noteTxt}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="item-hours">${formatMinutes(mins)}</span>
+                <button class="btn-del" title="Elimina" onclick="deleteShift('${s.id}')">✕</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("totalHours").textContent = formatMinutes(totalMin);
+      document.getElementById("totalDays").textContent = daysCount;
+
+      weeklyList.innerHTML = weeks.map(w => {
+        let badgeClass = "zero";
+        let diffText = "0:00";
+        if (w.hasBalance) {
+          diffText = formatMinutes(w.diff, true);
+          if (w.diff > 0) badgeClass = "pos";
+          else if (w.diff < 0) badgeClass = "neg";
+        } else if (!w.hasShifts) {
+          diffText = "—";
+        }
+        const crossLabel = w.crossMonth ? " · a cavallo tra mesi" : "";
+        return `
+          <div class="week-item">
+            <div>
+              <div class="week-range">${formatShortIT(w.weekStart)} – ${formatShortIT(w.weekEnd)}</div>
+              <div class="week-sub">Lavorate: <strong>${formatMinutes(w.weekMin)}</strong> / ${formatMinutes(w.targetMin)}${crossLabel}</div>
+            </div>
+            <span class="badge ${badgeClass}">${diffText}</span>
+          </div>
+        `;
+      }).join("");
+
+      const balanceEl = document.getElementById("totalBalance");
+      balanceEl.textContent = formatMinutes(totalBalanceMin, true);
+      if (totalBalanceMin > 0) balanceEl.style.color = "var(--success)";
+      else if (totalBalanceMin < 0) balanceEl.style.color = "var(--danger)";
+      else balanceEl.style.color = "var(--primary)";
+    }
+
+    window.deleteShift = function(id) {
+      const shifts = loadShifts().filter(s => s.id !== id);
+      saveShifts(shifts);
+      render();
+    };
+
+    weeklyTargetInput.addEventListener("input", () => {
+      localStorage.setItem(TARGET_KEY, weeklyTargetInput.value);
+      render();
+    });
+
+    includeBreakCheckbox.addEventListener("change", () => {
+      localStorage.setItem(BREAK_PREF_KEY, includeBreakCheckbox.checked);
+      applyBreakVisibility();
+    });
+
+    shiftForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const breakVal = includeBreakCheckbox.checked ? (breakInput.value || 0) : 0;
+      const newShift = {
+        id: Date.now().toString(),
+        date: dateInput.value,
+        start: document.getElementById("start").value,
+        end: document.getElementById("end").value,
+        breakMin: breakVal,
+        note: document.getElementById("note").value.trim()
+      };
+      const shifts = loadShifts();
+      shifts.push(newShift);
+      saveShifts(shifts);
+      document.getElementById("note").value = "";
+      monthPicker.value = newShift.date.slice(0, 7);
+      render();
+    });
+
+    monthPicker.addEventListener("change", render);
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const selectedMonth = monthPicker.value;
+      const useBreak = includeBreakCheckbox.checked;
+      const { monthShifts, totalMin, totalBalanceMin } = computeMonthStats(selectedMonth);
+
+      const header = useBreak
+        ? ["Data", "Ora Inizio", "Ora Fine", "Pausa (min)", "Ore Lavorate", "Note"]
+        : ["Data", "Ora Inizio", "Ora Fine", "Ore Lavorate", "Note"];
+      const rows = [header];
+
+      monthShifts.forEach(s => {
+        const mins = calcDuration(s.start, s.end, s.breakMin);
+        const safeNote = `"${(s.note || "").replace(/"/g, '""')}"`;
+        if (useBreak) {
+          rows.push([s.date, s.start, s.end, s.breakMin, formatMinutes(mins), safeNote]);
+        } else {
+          rows.push([s.date, s.start, s.end, formatMinutes(mins), safeNote]);
+        }
+      });
+
+      rows.push([]);
+      rows.push(["Totale Ore Mensili", formatMinutes(totalMin)]);
+      rows.push(["Saldo / Straordinari Settimane", formatMinutes(totalBalanceMin, true)]);
+
+      const csv = rows.map(r => r.join(";")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `foglio-ore-${selectedMonth}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    applyBreakVisibility();
+    render();
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .catch((err) => console.error("Errore Service Worker:", err));
+      });
+    }
+  </script>
+</body>
+</html>
