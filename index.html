@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Foglio Ore di Lavoro</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1a73e8" id="themeColorMeta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Foglio Ore" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --card-elevated: #f8fafc;
+      --primary: #1a73e8;
+      --primary-dark: #1557b0;
+      --primary-soft: #e8f0fe;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --neutral-bg: #f3f4f6;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --fab-shadow: 0 6px 20px rgba(26, 115, 232, 0.35);
+      --overlay: rgba(17, 24, 39, 0.45);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-elevated: #263349;
+      --primary: #60a5fa;
+      --primary-dark: #3b82f6;
+      --primary-soft: rgba(96, 165, 250, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.16);
+      --success: #4ade80;
+      --success-bg: rgba(74, 222, 128, 0.16);
+      --neutral-bg: #334155;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --fab-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      --overlay: rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 16px 96px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 10px;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    h1 { font-size: 1.35rem; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
+    .header-right { display: flex; align-items: center; gap: 8px; }
+    input[type="month"] {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      background: var(--card);
+      color: var(--text);
+      font-weight: 500;
+      color-scheme: light;
+    }
+    body.dark input[type="month"],
+    body.dark input[type="date"],
+    body.dark input[type="time"] {
+      color-scheme: dark;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+
+    /* Riepilogo */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--card);
+      padding: 14px 10px;
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      font-weight: 600;
+    }
+    .stat-value { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+    .stat-sub { font-size: 0.68rem; color: var(--muted); margin-top: 3px; }
+
+    /* Card */
+    .card {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .card h2 { font-size: 0.98rem; font-weight: 700; margin: 0; }
+    .card-subtitle { font-size: 0.78rem; color: var(--muted); }
+
+    /* Settimane */
+    .week-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--card-elevated);
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+    .week-item:last-child { margin-bottom: 0; }
+    .week-range { font-weight: 600; font-size: 0.9rem; }
+    .week-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .badge {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.pos { background: var(--success-bg); color: var(--success); }
+    .badge.neg { background: var(--danger-bg); color: var(--danger); }
+    .badge.zero { background: var(--neutral-bg); color: var(--muted); }
+
+    /* Lista turni moderna */
+    .shift-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--card-elevated);
+      margin-bottom: 8px;
+    }
+    .shift-item:last-child { margin-bottom: 0; }
+
+    .day-badge {
+      min-width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+    .day-num { font-size: 1.05rem; font-weight: 800; }
+    .day-name { font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+
+    .shift-main { flex: 1; min-width: 0; }
+    .shift-time { font-weight: 600; font-size: 0.95rem; color: var(--text); }
+    .shift-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .shift-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .shift-hours { font-weight: 700; font-size: 0.98rem; color: var(--primary); white-space: nowrap; }
+    .btn-del {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .btn-del:hover { color: var(--danger); background: var(--danger-bg); }
+    .empty { text-align: center; color: var(--muted); font-size: 0.9rem; padding: 20px 10px; }
+
+    /* Footer discreto */
+    .export-footer { text-align: center; margin-top: 8px; }
+    .btn-export-discrete {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-export-discrete:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      right: 20px;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--fab-shadow);
+      cursor: pointer;
+      z-index: 30;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .fab:active { transform: scale(0.92); }
+    body.dark .fab { color: #0f172a; font-weight: 600; }
+
+    /* Overlay */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--overlay);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 40;
+    }
+    .overlay.open { opacity: 1; pointer-events: auto; }
+
+    /* Drawer */
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: min(360px, 90vw);
+      background: var(--card);
+      box-shadow: -8px 0 30px rgba(0, 0, 0, 0.2);
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-header h2 { margin: 0; font-size: 1.1rem; }
+
+    .drawer-section { margin-bottom: 16px; }
+    .section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-row label { margin: 0; font-size: 0.9rem; color: var(--text); font-weight: 500; cursor: pointer; }
+    .setting-row input[type="number"] {
+      width: 82px;
+      padding: 7px;
+      text-align: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: var(--card-elevated);
+      color: var(--text);
+    }
+
+    /* Switch */
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: var(--border); border-radius: 999px; transition: 0.2s;
+    }
+    .slider::before {
+      position: absolute; content: ""; height: 18px; width: 18px;
+      left: 3px; bottom: 3px; background: #ffffff; border-radius: 50%; transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--primary); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    /* Accordion nel drawer */
+    details.accordion-box {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    details.accordion-box summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    details.accordion-box summary::-webkit-details-marker { display: none; }
+    details.accordion-box summary::after {
+      content: "▾";
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+    details.accordion-box[open] summary::after { transform: rotate(180deg); }
+    .accordion-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .day-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .day-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .day-pill input { margin: 0; accent-color: var(--primary); }
+
+    .btn-outline {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-outline:active { transform: scale(0.98); }
+
+    .helper-text {
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    /* Bottom sheet */
+    .bottom-sheet {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-width: 600px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.22);
+      transform: translateY(105%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 50;
+    }
+    .bottom-sheet.open { transform: translateY(0); }
+    .sheet-handle { width: 40px; height: 4px; border-radius: 999px; background: var(--border); margin: 0 auto 14px; }
+    .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .sheet-header h2 { margin: 0; font-size: 1.08rem; }
+
+    /* Form */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+    input[type="date"],
+    input[type="time"],
+    input[type="number"],
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: var(--card-elevated);
+      color: var(--text);
+      resize: vertical;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    body.dark .btn-primary { color: #0f172a; font-weight: 700; }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-left">
+        <h1>Foglio Ore</h1>
+      </div>
+      <div class="header-right">
+        <input type="month" id="monthPicker" aria-label="Seleziona mese" />
+        <button class="icon-btn" id="openDrawerBtn" aria-label="Apri impostazioni">☰</button>
+      </div>
+    </header>
+
+    <div class="summary">
+      <div class="stat-card">
+        <div class="stat-label">Totale Mese</div>
+        <div class="stat-value" id="totalHours">0:00</div>
+        <div class="stat-sub" id="totalExpectedSub">su 0:00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Giorni</div>
+        <div class="stat-value" id="totalDays">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Saldo Mese</div>
+        <div class="stat-value" id="totalBalance">0:00</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Riepilogo settimanale</h2>
+        <span class="card-subtitle">Lun – Dom</span>
+      </div>
+      <div id="weeklyList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Turni del mese</h2>
+        <span class="card-subtitle" id="shiftsCountLabel">0 turni</span>
+      </div>
+      <div id="shiftsList"></div>
+    </div>
+
+    <div class="export-footer">
+      <button type="button" class="btn-export-discrete" id="exportBtn">Esporta CSV del mese</button>
+    </div>
+  </div>
+
+  <!-- Pulsante flottante Aggiungi Turno -->
+  <button class="fab" id="openSheetBtn" aria-label="Aggiungi turno">+</button>
+
+  <!-- Overlay -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Drawer laterale Impostazioni -->
+  <aside class="drawer" id="drawer" aria-label="Impostazioni">
+    <div class="drawer-header">
+      <h2>Impostazioni</h2>
+      <button class="icon-btn" id="closeDrawerBtn" aria-label="Chiudi impostazioni">✕</button>
+    </div>
+
+    <div class="drawer-section">
+      <div class="section-title">Generali</div>
+      <div class="setting-row">
+        <label for="includeBreak">Usa campo Pausa</label>
+        <label class="switch">
+          <input type="checkbox" id="includeBreak" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-row">
+        <label for="darkModeToggle">Modalità scura (Dark Mode)</label>
+        <label class="switch">
+          <input type="checkbox" id="darkModeToggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="drawer-section">
+      <div class="section-title">Contratto</div>
+      <details class="accordion-box" open>
+        <summary>Orario contrattuale</summary>
+        <div class="accordion-body">
+          <div>
+            <label for="contractMode">Modalità di calcolo</label>
+            <select id="contractMode">
+              <option value="pattern">Turni standard (con weekend alterni)</option>
+              <option value="fixed">Ore settimanali fisse</option>
+            </select>
+          </div>
+
+          <div class="form-grid">
+            <div>
+              <label for="contractStart">Data inizio contratto</label>
+              <input type="date" id="contractStart" />
+            </div>
+            <div>
+              <label for="contractEnd">Fine (opzionale)</label>
+              <input type="date" id="contractEnd" />
+            </div>
+          </div>
+
+          <!-- Modalità fissa -->
+          <div id="fixedModeBox" class="hidden">
+            <label for="weeklyTarget">Ore settimanali contrattuali</label>
+            <input type="number" id="weeklyTarget" min="0" step="0.5" value="21" />
+          </div>
+
+          <!-- Modalità turni standard -->
+          <div id="patternModeBox" style="display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <label>Giorni feriali standard</label>
+              <div class="day-pills">
+                <label class="day-pill"><input type="checkbox" class="wd-check" value="1" /> Lun</label>
+                <label class="day-pill"><input type="checkbox" class="wd-check" value="2" /> Mar</label>
+                <label class="day-pill"><input type="checkbox" class="wd-check" value="3" checked /> Mer</label>
+                <label class="day-pill"><input type="checkbox" class="wd-check" value="4" checked /> Gio</label>
+                <label class="day-pill"><input type="checkbox" class="wd-check" value="5" checked /> Ven</label>
+              </div>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label for="wdStart">Inizio feriali</label>
+                <input type="time" id="wdStart" value="09:30" />
+              </div>
+              <div>
+                <label for="wdEnd">Fine feriali</label>
+                <input type="time" id="wdEnd" value="13:30" />
+              </div>
+            </div>
+
+            <div class="setting-row" style="padding:4px 0 0;border:none;">
+              <label for="weEnabled">Weekend alterni (Sab & Dom)</label>
+              <label class="switch">
+                <input type="checkbox" id="weEnabled" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div id="weDetailsBox" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="form-grid">
+                <div>
+                  <label for="weStart">Inizio weekend</label>
+                  <input type="time" id="weStart" value="09:30" />
+                </div>
+                <div>
+                  <label for="weEnd">Fine weekend</label>
+                  <input type="time" id="weEnd" value="18:00" />
+                </div>
+              </div>
+              <div>
+                <label for="weRefDate">Data di un weekend lavorato (riferimento)</label>
+                <input type="date" id="weRefDate" />
+                <p class="helper-text" style="margin-top:4px;">Con la <strong>data inizio contratto</strong> il saldo mensile viene calcolato esattamente giorno per giorno, ignorando i giorni prima dell'assunzione.</p>
+              </div>
+            </div>
+
+            <button type="button" class="btn-outline" id="applyPatternBtn">Applica orario standard al mese</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="drawer-section">
+      <div class="section-title">Esportazione CSV</div>
+      <details class="accordion-box">
+        <summary>Header CSV (opzionale)</summary>
+        <div class="accordion-body">
+          <div>
+            <label for="hdrNome">Nome</label>
+            <input type="text" id="hdrNome" placeholder="es. Mario" />
+          </div>
+          <div>
+            <label for="hdrCognome">Cognome</label>
+            <input type="text" id="hdrCognome" placeholder="es. Rossi" />
+          </div>
+          <div>
+            <label for="hdrMese">Mese</label>
+            <input type="text" id="hdrMese" placeholder="es. Dicembre 2026" />
+          </div>
+          <div>
+            <label for="hdrNote">Note</label>
+            <textarea id="hdrNote" rows="2" placeholder="Note generali per il foglio ore"></textarea>
+          </div>
+        </div>
+      </details>
+    </div>
+  </aside>
+
+  <!-- Bottom Sheet Aggiungi Turno -->
+  <div class="bottom-sheet" id="shiftSheet" aria-label="Aggiungi turno">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2>Aggiungi turno</h2>
+      <button class="icon-btn" id="closeSheetBtn" aria-label="Chiudi">✕</button>
+    </div>
+    <form id="shiftForm">
+      <div class="form-grid">
+        <div class="full">
+          <label for="date">Data</label>
+          <input type="date" id="date" required />
+        </div>
+        <div>
+          <label for="start">Ora Inizio</label>
+          <input type="time" id="start" required value="09:30" />
+        </div>
+        <div>
+          <label for="end">Ora Fine</label>
+          <input type="time" id="end" required value="13:30" />
+        </div>
+        <div id="breakWrapper">
+          <label for="breakMin">Pausa (minuti)</label>
+          <input type="number" id="breakMin" min="0" value="0" />
+        </div>
+        <div id="noteWrapper">
+          <label for="note">Note (opzionale)</label>
+          <input type="text" id="note" placeholder="es. Straordinario" />
+        </div>
+      </div>
+      <button type="submit" class="btn-primary">Salva Turno</button>
+    </form>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "foglio_ore_shifts_v1";
+    const TARGET_KEY = "foglio_ore_weekly_target_v1";
+    const BREAK_PREF_KEY = "foglio_ore_include_break_v1";
+    const DARK_MODE_KEY = "foglio_ore_dark_mode_v1";
+    const CSV_HEADER_KEY = "foglio_ore_csv_header_v1";
+    const CONTRACT_KEY = "foglio_ore_contract_v1";
+
+    const monthPicker = document.getElementById("monthPicker");
+    const dateInput = document.getElementById("date");
+    const shiftForm = document.getElementById("shiftForm");
+    const shiftsList = document.getElementById("shiftsList");
+    const shiftsCountLabel = document.getElementById("shiftsCountLabel");
+    const weeklyList = document.getElementById("weeklyList");
+    const weeklyTargetInput = document.getElementById("weeklyTarget");
+    const includeBreakCheckbox = document.getElementById("includeBreak");
+    const darkModeToggle = document.getElementById("darkModeToggle");
+    const breakWrapper = document.getElementById("breakWrapper");
+    const noteWrapper = document.getElementById("noteWrapper");
+    const breakInput = document.getElementById("breakMin");
+    const themeColorMeta = document.getElementById("themeColorMeta");
+
+    // Contract elements
+    const contractMode = document.getElementById("contractMode");
+    const contractStart = document.getElementById("contractStart");
+    const contractEnd = document.getElementById("contractEnd");
+    const fixedModeBox = document.getElementById("fixedModeBox");
+    const patternModeBox = document.getElementById("patternModeBox");
+    const wdChecks = Array.from(document.querySelectorAll(".wd-check"));
+    const wdStart = document.getElementById("wdStart");
+    const wdEnd = document.getElementById("wdEnd");
+    const weEnabled = document.getElementById("weEnabled");
+    const weDetailsBox = document.getElementById("weDetailsBox");
+    const weStart = document.getElementById("weStart");
+    const weEnd = document.getElementById("weEnd");
+    const weRefDate = document.getElementById("weRefDate");
+    const applyPatternBtn = document.getElementById("applyPatternBtn");
+
+    // CSV Header inputs
+    const hdrNome = document.getElementById("hdrNome");
+    const hdrCognome = document.getElementById("hdrCognome");
+    const hdrMese = document.getElementById("hdrMese");
+    const hdrNote = document.getElementById("hdrNote");
+
+    // Overlays
+    const overlay = document.getElementById("overlay");
+    const drawer = document.getElementById("drawer");
+    const shiftSheet = document.getElementById("shiftSheet");
+
+    function openDrawer() { drawer.classList.add("open"); overlay.classList.add("open"); }
+    function openSheet() { shiftSheet.classList.add("open"); overlay.classList.add("open"); }
+    function closeAll() {
+      drawer.classList.remove("open");
+      shiftSheet.classList.remove("open");
+      overlay.classList.remove("open");
+    }
+
+    document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeAll);
+    document.getElementById("openSheetBtn").addEventListener("click", openSheet);
+    document.getElementById("closeSheetBtn").addEventListener("click", closeAll);
+    overlay.addEventListener("click", closeAll);
+
+    // Date init
+    const now = new Date();
+    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    monthPicker.value = currentMonth;
+    dateInput.value = `${currentMonth}-${String(now.getDate()).padStart(2, "0")}`;
+
+    function parseLocalDate(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+    function toDateKey(dateObj) {
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
+    }
+    function getMonday(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+    function formatMonthLabelIT(ym) {
+      const [y, m] = ym.split("-").map(Number);
+      const d = new Date(y, m - 1, 1);
+      const label = d.toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+      return label.charAt(0).toUpperCase() + label.slice(1);
+    }
+    function formatShortIT(dateObj) {
+      return `${String(dateObj.getDate()).padStart(2, "0")}/${String(dateObj.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    // Default reference Saturday
+    const firstSat = new Date(now.getFullYear(), now.getMonth(), 1);
+    while (firstSat.getDay() !== 6) firstSat.setDate(firstSat.getDate() + 1);
+    const defaultRefKey = toDateKey(firstSat);
+
+    // Load saved settings
+    const savedTarget = localStorage.getItem(TARGET_KEY);
+    if (savedTarget !== null) weeklyTargetInput.value = savedTarget;
+
+    const savedBreakPref = localStorage.getItem(BREAK_PREF_KEY);
+    if (savedBreakPref !== null) includeBreakCheckbox.checked = savedBreakPref === "true";
+
+    const savedDark = localStorage.getItem(DARK_MODE_KEY);
+    if (savedDark === "true") {
+      darkModeToggle.checked = true;
+      document.body.classList.add("dark");
+      themeColorMeta.setAttribute("content", "#0f172a");
+    }
+
+    const savedContract = JSON.parse(localStorage.getItem(CONTRACT_KEY) || "null");
+    if (savedContract) {
+      contractMode.value = savedContract.mode || "pattern";
+      contractStart.value = savedContract.contractStart || "";
+      contractEnd.value = savedContract.contractEnd || "";
+      wdChecks.forEach(cb => { cb.checked = (savedContract.weekdays || [3, 4, 5]).includes(Number(cb.value)); });
+      wdStart.value = savedContract.wdStart || "09:30";
+      wdEnd.value = savedContract.wdEnd || "13:30";
+      weEnabled.checked = savedContract.weEnabled !== undefined ? savedContract.weEnabled : true;
+      weStart.value = savedContract.weStart || "09:30";
+      weEnd.value = savedContract.weEnd || "18:00";
+      weRefDate.value = savedContract.weRefDate || defaultRefKey;
+    } else {
+      weRefDate.value = defaultRefKey;
+    }
+
+    function saveContract() {
+      const data = {
+        mode: contractMode.value,
+        contractStart: contractStart.value,
+        contractEnd: contractEnd.value,
+        weekdays: wdChecks.filter(cb => cb.checked).map(cb => Number(cb.value)),
+        wdStart: wdStart.value,
+        wdEnd: wdEnd.value,
+        weEnabled: weEnabled.checked,
+        weStart: weStart.value,
+        weEnd: weEnd.value,
+        weRefDate: weRefDate.value || defaultRefKey
+      };
+      localStorage.setItem(CONTRACT_KEY, JSON.stringify(data));
+      return data;
+    }
+
+    function syncContractUI() {
+      const isPattern = contractMode.value === "pattern";
+      fixedModeBox.classList.toggle("hidden", isPattern);
+      patternModeBox.classList.toggle("hidden", !isPattern);
+      weDetailsBox.classList.toggle("hidden", !weEnabled.checked);
+    }
+
+    [contractMode, contractStart, contractEnd, weEnabled, wdStart, wdEnd, weStart, weEnd, weRefDate, ...wdChecks].forEach(el => {
+      el.addEventListener("change", () => {
+        syncContractUI();
+        saveContract();
+        render();
+      });
+    });
+
+    const savedHeader = JSON.parse(localStorage.getItem(CSV_HEADER_KEY) || "{}");
+    if (savedHeader.nome) hdrNome.value = savedHeader.nome;
+    if (savedHeader.cognome) hdrCognome.value = savedHeader.cognome;
+    hdrMese.value = savedHeader.mese || formatMonthLabelIT(monthPicker.value);
+    if (savedHeader.note) hdrNote.value = savedHeader.note;
+
+    function saveCsvHeader() {
+      localStorage.setItem(CSV_HEADER_KEY, JSON.stringify({
+        nome: hdrNome.value.trim(),
+        cognome: hdrCognome.value.trim(),
+        mese: hdrMese.value.trim(),
+        note: hdrNote.value.trim()
+      }));
+    }
+    [hdrNome, hdrCognome, hdrMese, hdrNote].forEach(el => el.addEventListener("input", saveCsvHeader));
+
+    function applyBreakVisibility() {
+      const show = includeBreakCheckbox.checked;
+      breakWrapper.classList.toggle("hidden", !show);
+      noteWrapper.classList.toggle("full", !show);
+      if (!show) breakInput.value = 0;
+    }
+
+    darkModeToggle.addEventListener("change", () => {
+      const isDark = darkModeToggle.checked;
+      document.body.classList.toggle("dark", isDark);
+      themeColorMeta.setAttribute("content", isDark ? "#0f172a" : "#1a73e8");
+      localStorage.setItem(DARK_MODE_KEY, isDark);
+    });
+
+    function loadShifts() { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+    function saveShifts(shifts) { localStorage.setItem(STORAGE_KEY, JSON.stringify(shifts)); }
+
+    function timeToMinutes(t) {
+      const [h, m] = t.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function formatMinutes(totalMin, showPlus = false) {
+      const rounded = Math.round(totalMin);
+      let sign = "";
+      if (rounded < 0) sign = "-";
+      else if (rounded > 0 && showPlus) sign = "+";
+      const abs = Math.abs(rounded);
+      return `${sign}${Math.floor(abs / 60)}:${String(abs % 60).padStart(2, "0")}`;
+    }
+
+    function calcDuration(start, end, breakMin = 0) {
+      let s = timeToMinutes(start);
+      let e = timeToMinutes(end);
+      if (e < s) e += 24 * 60;
+      return Math.max(0, e - s - (Number(breakMin) || 0));
+    }
+
+    function isDateInContract(dateKey) {
+      if (contractStart.value && dateKey < contractStart.value) return false;
+      if (contractEnd.value && dateKey > contractEnd.value) return false;
+      return true;
+    }
+
+    function isWorkingWeekend(weekMonday, refDateStr) {
+      if (!refDateStr) return false;
+      const refMon = getMonday(parseLocalDate(refDateStr));
+      const diffMs = weekMonday.getTime() - refMon.getTime();
+      const diffWeeks = Math.round(diffMs / (7 * 24 * 60 * 60 * 1000));
+      return Math.abs(diffWeeks) % 2 === 0;
+    }
+
+    // Ore contrattuali previste per un singolo giorno (modalità pattern)
+    function getExpectedMinutesForDay(dateObj) {
+      const key = toDateKey(dateObj);
+      if (!isDateInContract(key)) return 0;
+
+      const dow = dateObj.getDay(); // 0=dom, 1=lun, ..., 6=sab
+      const weekdays = wdChecks.filter(cb => cb.checked).map(cb => Number(cb.value));
+
+      if (weekdays.includes(dow)) {
+        return calcDuration(wdStart.value, wdEnd.value, 0);
+      }
+      if (weEnabled.checked && (dow === 6 || dow === 0)) {
+        if (isWorkingWeekend(getMonday(dateObj), weRefDate.value)) {
+          return calcDuration(weStart.value, weEnd.value, 0);
+        }
+      }
+      return 0;
+    }
+
+    function getContractMinutesForWeek(weekMonday) {
+      let targetMin = 0;
+      let activeDays = 0;
+      let hasWeekend = false;
+
+      if (contractMode.value === "fixed") {
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(weekMonday.getFullYear(), weekMonday.getMonth(), weekMonday.getDate() + i);
+          if (isDateInContract(toDateKey(d))) activeDays++;
+        }
+        const weeklyMin = Math.round((parseFloat(weeklyTargetInput.value) || 0) * 60);
+        targetMin = Math.round(weeklyMin * (activeDays / 7));
+        return { targetMin, hasWeekend: false, activeDays };
+      }
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(weekMonday.getFullYear(), weekMonday.getMonth(), weekMonday.getDate() + i);
+        const key = toDateKey(d);
+        if (isDateInContract(key)) {
+          activeDays++;
+          const m = getExpectedMinutesForDay(d);
+          targetMin += m;
+          if ((d.getDay() === 6 || d.getDay() === 0) && m > 0) hasWeekend = true;
+        }
+      }
+      return { targetMin, hasWeekend, activeDays };
+    }
+
+    applyPatternBtn.addEventListener("click", () => {
+      const [selY, selM] = monthPicker.value.split("-").map(Number);
+      const lastDay = new Date(selY, selM, 0).getDate();
+      const shifts = loadShifts();
+      const existingDates = new Set(shifts.map(s => s.date));
+      const weekdays = wdChecks.filter(cb => cb.checked).map(cb => Number(cb.value));
+      let added = 0;
+
+      for (let d = 1; d <= lastDay; d++) {
+        const dateObj = new Date(selY, selM - 1, d);
+        const key = toDateKey(dateObj);
+        if (!isDateInContract(key) || existingDates.has(key)) continue;
+
+        const dow = dateObj.getDay();
+        if (weekdays.includes(dow)) {
+          shifts.push({
+            id: `${Date.now()}_${d}_${Math.random().toString(36).slice(2, 6)}`,
+            date: key,
+            start: wdStart.value,
+            end: wdEnd.value,
+            breakMin: 0,
+            note: "Standard"
+          });
+          added++;
+        } else if (weEnabled.checked && (dow === 6 || dow === 0)) {
+          if (isWorkingWeekend(getMonday(dateObj), weRefDate.value)) {
+            shifts.push({
+              id: `${Date.now()}_${d}_${Math.random().toString(36).slice(2, 6)}`,
+              date: key,
+              start: weStart.value,
+              end: weEnd.value,
+              breakMin: 0,
+              note: "Weekend"
+            });
+            added++;
+          }
+        }
+      }
+
+      if (added > 0) {
+        saveShifts(shifts);
+        render();
+        closeAll();
+      } else {
+        alert("Nessun nuovo giorno standard da aggiungere (verifica la data inizio contratto o i turni già presenti).");
+      }
+    });
+
+    function computeMonthStats(selectedMonth) {
+      const [selY, selM] = selectedMonth.split("-").map(Number);
+      const allShifts = loadShifts();
+      const monthShifts = allShifts
+        .filter(s => s.date.startsWith(selectedMonth))
+        .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+
+      let totalMin = 0;
+      const uniqueDays = new Set();
+      monthShifts.forEach(s => {
+        totalMin += calcDuration(s.start, s.end, s.breakMin);
+        uniqueDays.add(s.date);
+      });
+
+      // Calcolo ore previste esatte del mese (giorno per giorno)
+      const lastDay = new Date(selY, selM, 0).getDate();
+      let monthExpectedMin = 0;
+      if (contractMode.value === "pattern") {
+        for (let d = 1; d <= lastDay; d++) {
+          monthExpectedMin += getExpectedMinutesForDay(new Date(selY, selM - 1, d));
+        }
+      } else {
+        let activeDaysInMonth = 0;
+        for (let d = 1; d <= lastDay; d++) {
+          if (isDateInContract(toDateKey(new Date(selY, selM - 1, d)))) activeDaysInMonth++;
+        }
+        const weeklyMin = Math.round((parseFloat(weeklyTargetInput.value) || 0) * 60);
+        monthExpectedMin = Math.round((weeklyMin / 7) * activeDaysInMonth);
+      }
+
+      // Saldo mensile esatto: lavorate nel mese - previste nel mese
+      const monthBalanceMin = totalMin - monthExpectedMin;
+
+      // Riepilogo settimanale (solo come controllo rapido settimana per settimana)
+      const firstOfMonth = new Date(selY, selM - 1, 1);
+      const lastOfMonth = new Date(selY, selM, 0);
+      let cursor = getMonday(firstOfMonth);
+      const weeks = [];
+
+      while (cursor <= lastOfMonth) {
+        const weekStart = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate());
+        const weekEnd = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 6);
+        const startKey = toDateKey(weekStart);
+        const endKey = toDateKey(weekEnd);
+
+        const weekShifts = allShifts.filter(s => s.date >= startKey && s.date <= endKey && isDateInContract(s.date));
+        const weekMin = weekShifts.reduce((acc, s) => acc + calcDuration(s.start, s.end, s.breakMin), 0);
+        const crossMonth = weekStart.getMonth() !== (selM - 1) || weekEnd.getMonth() !== (selM - 1);
+        const { targetMin, hasWeekend, activeDays } = getContractMinutesForWeek(weekStart);
+
+        let diff = 0;
+        let hasBalance = false;
+        if (activeDays > 0 && targetMin > 0 && weekShifts.length > 0) {
+          diff = weekMin - targetMin;
+          hasBalance = true;
+        }
+
+        weeks.push({ weekStart, weekEnd, weekMin, targetMin, crossMonth, hasWeekend, activeDays, hasShifts: weekShifts.length > 0, hasBalance, diff });
+        cursor.setDate(cursor.getDate() + 7);
+      }
+
+      return { monthShifts, totalMin, monthExpectedMin, monthBalanceMin, daysCount: uniqueDays.size, weeks };
+    }
+
+    function render() {
+      const selectedMonth = monthPicker.value;
+      const { monthShifts, totalMin, monthExpectedMin, monthBalanceMin, daysCount, weeks } = computeMonthStats(selectedMonth);
+
+      shiftsCountLabel.textContent = monthShifts.length === 1 ? "1 turno" : `${monthShifts.length} turni`;
+
+      if (monthShifts.length === 0) {
+        shiftsList.innerHTML = `<div class="empty">Nessun turno registrato.<br>Tocca <strong>+</strong> in basso o usa <strong>Applica orario standard</strong> nelle impostazioni.</div>`;
+      } else {
+        shiftsList.innerHTML = monthShifts.map(s => {
+          const mins = calcDuration(s.start, s.end, s.breakMin);
+          const dateObj = parseLocalDate(s.date);
+          const dayNum = String(dateObj.getDate()).padStart(2, "0");
+          const dayName = dateObj.toLocaleDateString("it-IT", { weekday: "short" }).replace(".", "");
+
+          let chipsHtml = "";
+          if (Number(s.breakMin) > 0) chipsHtml += `<span class="chip">Pausa ${s.breakMin}m</span>`;
+          if (s.note) {
+            const safeText = s.note.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            chipsHtml += `<span class="chip">${safeText}</span>`;
+          }
+
+          return `
+            <div class="shift-item">
+              <div class="day-badge">
+                <span class="day-num">${dayNum}</span>
+                <span class="day-name">${dayName}</span>
+              </div>
+              <div class="shift-main">
+                <div class="shift-time">${s.start} → ${s.end}</div>
+                ${chipsHtml ? `<div class="shift-chips">${chipsHtml}</div>` : ""}
+              </div>
+              <div class="shift-right">
+                <span class="shift-hours">${formatMinutes(mins)}</span>
+                <button class="btn-del" title="Elimina" onclick="deleteShift('${s.id}')">✕</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("totalHours").textContent = formatMinutes(totalMin);
+      document.getElementById("totalExpectedSub").textContent = `su ${formatMinutes(monthExpectedMin)}`;
+      document.getElementById("totalDays").textContent = daysCount;
+
+      const balanceEl = document.getElementById("totalBalance");
+      balanceEl.textContent = formatMinutes(monthBalanceMin, true);
+      if (monthBalanceMin > 0) balanceEl.style.color = "var(--success)";
+      else if (monthBalanceMin < 0) balanceEl.style.color = "var(--danger)";
+      else balanceEl.style.color = "var(--primary)";
+
+      weeklyList.innerHTML = weeks.map(w => {
+        let badgeClass = "zero";
+        let diffText = "0:00";
+        if (w.activeDays === 0) {
+          diffText = "fuori contratto";
+        } else if (w.hasBalance) {
+          diffText = formatMinutes(w.diff, true);
+          if (w.diff > 0) badgeClass = "pos";
+          else if (w.diff < 0) badgeClass = "neg";
+        } else if (!w.hasShifts) {
+          diffText = "—";
+        }
+        const weTag = (contractMode.value === "pattern" && weEnabled.checked && w.activeDays > 0)
+          ? (w.hasWeekend ? " · con WE" : " · no WE")
+          : "";
+        const crossLabel = w.crossMonth ? " · a cavallo" : "";
+        return `
+          <div class="week-item">
+            <div>
+              <div class="week-range">${formatShortIT(w.weekStart)} – ${formatShortIT(w.weekEnd)}</div>
+              <div class="week-sub">${formatMinutes(w.weekMin)} / ${formatMinutes(w.targetMin)} ore${weTag}${crossLabel}</div>
+            </div>
+            <span class="badge ${badgeClass}">${diffText}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.deleteShift = function(id) {
+      saveShifts(loadShifts().filter(s => s.id !== id));
+      render();
+    };
+
+    weeklyTargetInput.addEventListener("input", () => {
+      localStorage.setItem(TARGET_KEY, weeklyTargetInput.value);
+      render();
+    });
+
+    includeBreakCheckbox.addEventListener("change", () => {
+      localStorage.setItem(BREAK_PREF_KEY, includeBreakCheckbox.checked);
+      applyBreakVisibility();
+    });
+
+    shiftForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const breakVal = includeBreakCheckbox.checked ? (breakInput.value || 0) : 0;
+      const newShift = {
+        id: Date.now().toString(),
+        date: dateInput.value,
+        start: document.getElementById("start").value,
+        end: document.getElementById("end").value,
+        breakMin: breakVal,
+        note: document.getElementById("note").value.trim()
+      };
+      const shifts = loadShifts();
+      shifts.push(newShift);
+      saveShifts(shifts);
+      document.getElementById("note").value = "";
+      if (monthPicker.value !== newShift.date.slice(0, 7)) {
+        monthPicker.value = newShift.date.slice(0, 7);
+        hdrMese.value = formatMonthLabelIT(monthPicker.value);
+        saveCsvHeader();
+      }
+      closeAll();
+      render();
+    });
+
+    monthPicker.addEventListener("change", () => {
+      hdrMese.value = formatMonthLabelIT(monthPicker.value);
+      saveCsvHeader();
+      render();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const selectedMonth = monthPicker.value;
+      const useBreak = includeBreakCheckbox.checked;
+      const { monthShifts, totalMin, monthExpectedMin, monthBalanceMin } = computeMonthStats(selectedMonth);
+
+      const rows = [];
+      const esc = (v) => `"${(v || "").replace(/"/g, '""')}"`;
+
+      const nomeVal = hdrNome.value.trim();
+      const cognomeVal = hdrCognome.value.trim();
+      const meseVal = hdrMese.value.trim() || formatMonthLabelIT(selectedMonth);
+      const noteVal = hdrNote.value.trim();
+
+      if (nomeVal || cognomeVal || meseVal || noteVal) {
+        if (nomeVal) rows.push(["Nome", esc(nomeVal)]);
+        if (cognomeVal) rows.push(["Cognome", esc(cognomeVal)]);
+        if (meseVal) rows.push(["Mese", esc(meseVal)]);
+        if (noteVal) rows.push(["Note", esc(noteVal)]);
+        rows.push([]);
+      }
+
+      const header = useBreak
+        ? ["Data", "Ora Inizio", "Ora Fine", "Pausa (min)", "Ore Lavorate", "Note"]
+        : ["Data", "Ora Inizio", "Ora Fine", "Ore Lavorate", "Note"];
+      rows.push(header);
+
+      monthShifts.forEach(s => {
+        const mins = calcDuration(s.start, s.end, s.breakMin);
+        if (useBreak) rows.push([s.date, s.start, s.end, s.breakMin, formatMinutes(mins), esc(s.note)]);
+        else rows.push([s.date, s.start, s.end, formatMinutes(mins), esc(s.note)]);
+      });
+
+      rows.push([]);
+      rows.push(["Totale Ore Lavorate Mese", formatMinutes(totalMin)]);
+      rows.push(["Ore Contrattuali Previste Mese", formatMinutes(monthExpectedMin)]);
+      rows.push(["Saldo / Straordinari Mese", formatMinutes(monthBalanceMin, true)]);
+
+      const csv = rows.map(r => r.join(";")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `foglio-ore-${selectedMonth}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    syncContractUI();
+    applyBreakVisibility();
+    render();
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .catch((err) => console.error("Errore Service Worker:", err));
+      });
+    }
+  </script>
+</body>
+</html>
