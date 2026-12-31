@@ -1,4 +1,4 @@
-const CACHE_NAME = "foglio-ore-cache-v1";
+const CACHE_NAME = "foglio-ore-cache-v2";
 const ASSETS = [
   "./",
   "./index.html",
