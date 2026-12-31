@@ -15,7 +15,7 @@ Funziona completamente **offline** e salva i dati in locale nella memoria del br
 ## 📱 Come usarla e installarla
 
 Apri l'app dal link di GitHub Pages:
-`https://tuo-username.github.io/foglio-ore/`
+`https://tuo-username.github.io/work_hours/`
 
 * **Su Android (Chrome):** tocca il menu (`⋮`) in alto a destra e seleziona **Installa app** o **Aggiungi a schermata Home**.
 * **Su iPhone (Safari):** tocca l'icona **Condividi** e seleziona **Aggiungi alla schermata Home**.
